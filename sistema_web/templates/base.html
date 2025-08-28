@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Sistema de Gestión{% endblock %} - Taller</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Barra Lateral Fija para Escritorio -->
+        <div class="d-flex flex-column flex-shrink-0 p-3 text-white bg-dark sidebar d-none d-lg-block">
+            <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+                <i class="fas fa-tools fa-2x me-3"></i>
+                <span class="fs-4">Gestión Taller</span>
+            </a>
+            <hr>
+            <ul class="nav nav-pills flex-column mb-auto">
+                <li class="nav-item">
+                    <a href="{{ url_for('ordenes.listar') }}" class="nav-link text-white {% if request.blueprint == 'ordenes' %}active{% endif %}">
+                        <i class="fas fa-wrench fa-fw me-2"></i> Órdenes de Servicio
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('presupuestos.listar') }}" class="nav-link text-white {% if request.blueprint == 'presupuestos' %}active{% endif %}">
+                        <i class="fas fa-file-invoice-dollar fa-fw me-2"></i> Presupuestos
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('camaras.listar') }}" class="nav-link text-white {% if request.blueprint == 'camaras' %}active{% endif %}">
+                        <i class="fas fa-video fa-fw me-2"></i> Instalaciones CCTV
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('repuestos.listar') }}" class="nav-link text-white {% if request.blueprint == 'repuestos' %}active{% endif %}">
+                        <i class="fas fa-cogs fa-fw me-2"></i> Repuestos
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('clientes.listar') }}" class="nav-link text-white {% if request.blueprint == 'clientes' %}active{% endif %}">
+                        <i class="fas fa-users fa-fw me-2"></i> Clientes
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('caja.index') }}" class="nav-link text-white {% if request.blueprint == 'caja' %}active{% endif %}">
+                        <i class="fas fa-cash-register fa-fw me-2"></i> Caja
+                    </a>
+                </li>
+            </ul>
+            <hr>
+            <div class="dropdown">
+                <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle fa-lg"></i>
+                    <strong class="ms-2">{% if g.user %}{{ g.user['nombre'] }}{% else %}Usuario{% endif %}</strong>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+                    <li><a class="dropdown-item" href="{{ url_for('config.listar_usuarios') }}"><i class="fas fa-users-cog fa-fw me-2"></i>Usuarios</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('config.settings') }}"><i class="fas fa-building fa-fw me-2"></i>Configuración</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('backup_db') }}"><i class="fas fa-database fa-fw me-2"></i>Crear Backup</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt fa-fw me-2"></i>Cerrar Sesión</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Contenido Principal Flexible -->
+        <div class="main-content-wrapper flex-grow-1">
+            <nav class="navbar navbar-expand-lg navbar-dark bg-dark d-lg-none">
+                <div class="container-fluid">
+                    <a class="navbar-brand" href="/">Gestión Taller</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSidebar" aria-controls="offcanvasSidebar">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+            </nav>
+            <main class="p-4">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                <div class="container-fluid px-0">
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Menú Offcanvas (el menú oculto para móviles) -->
+    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="offcanvasSidebar" aria-labelledby="offcanvasSidebarLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasSidebarLabel"><i class="fas fa-tools me-2"></i> Menú</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <ul class="nav nav-pills flex-column mb-auto">
+                <li class="nav-item"><a href="{{ url_for('ordenes.listar') }}" class="nav-link text-white {% if request.blueprint == 'ordenes' %}active{% endif %}"><i class="fas fa-wrench fa-fw me-2"></i> Órdenes de Servicio</a></li>
+                <li><a href="{{ url_for('presupuestos.listar') }}" class="nav-link text-white {% if request.blueprint == 'presupuestos' %}active{% endif %}"><i class="fas fa-file-invoice-dollar fa-fw me-2"></i> Presupuestos</a></li>
+                <li><a href="{{ url_for('camaras.listar') }}" class="nav-link text-white {% if request.blueprint == 'camaras' %}active{% endif %}"><i class="fas fa-video fa-fw me-2"></i> Instalaciones CCTV</a></li>
+                <li><a href="{{ url_for('repuestos.listar') }}" class="nav-link text-white {% if request.blueprint == 'repuestos' %}active{% endif %}"><i class="fas fa-cogs fa-fw me-2"></i> Repuestos</a></li>
+                <li><a href="{{ url_for('clientes.listar') }}" class="nav-link text-white {% if request.blueprint == 'clientes' %}active{% endif %}"><i class="fas fa-users fa-fw me-2"></i> Clientes</a></li>
+                <li><a href="{{ url_for('caja.index') }}" class="nav-link text-white {% if request.blueprint == 'caja' %}active{% endif %}"><i class="fas fa-cash-register fa-fw me-2"></i> Caja</a></li>
+            </ul>
+            <hr>
+            <div class="dropdown">
+                <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle fa-lg"></i>
+                    <strong class="ms-2">{% if g.user %}{{ g.user['nombre'] }}{% else %}Usuario{% endif %}</strong>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+                    <li><a class="dropdown-item" href="{{ url_for('config.listar_usuarios') }}"><i class="fas fa-users-cog fa-fw me-2"></i>Usuarios</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('config.settings') }}"><i class="fas fa-building fa-fw me-2"></i>Configuración</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('backup_db') }}"><i class="fas fa-database fa-fw me-2"></i>Crear Backup</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt fa-fw me-2"></i>Cerrar Sesión</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Gestión de Repuestos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2"><i class="fas fa-cogs me-2 text-secondary"></i> Gestión de Repuestos</h1>
+    <a href="{{ url_for('repuestos.nuevo') }}" class="btn btn-primary shadow-sm">
+        <i class="fas fa-plus me-2"></i> Añadir Repuesto
+    </a>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Marca / Modelo</th>
+                        <th>Proveedor</th>
+                        <th class="text-center">Stock Disponible</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for repuesto in repuestos %}
+                    <tr>
+                        <td><strong>{{ repuesto.codigo }}</strong></td>
+                        <td>{{ repuesto.nombre }}</td>
+                        <td>{{ repuesto.marca }} / {{ repuesto.modelo }}</td>
+                        <td>{{ repuesto.proveedor }}</td>
+                        <td class="text-center"><span class="badge bg-primary rounded-pill fs-6">{{ repuesto.stock_disponible }}</span></td>
+                        <td class="text-end">
+                             <a href="{{ url_for('repuestos.ver', id=repuesto.id) }}" class="btn btn-sm btn-outline-info" title="Ver Detalles">
+                                 <i class="fas fa-eye"></i>
+                             </a>
+                             <a href="{{ url_for('repuestos.editar', id=repuesto.id) }}" class="btn btn-sm btn-outline-warning" title="Editar">
+                                 <i class="fas fa-edit"></i>
+                             </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-5"><i class="fas fa-folder-open fa-3x"></i><p class="mt-2">No hay repuestos registrados.</p></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

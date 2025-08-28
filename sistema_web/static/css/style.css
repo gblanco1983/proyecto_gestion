@@ -1,0 +1,61 @@
+body {
+    background-color: #f0f2f5;
+}
+
+/* --- BARRA LATERAL PARA ESCRITORIO --- */
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 280px;
+}
+
+/* Clases de Bootstrap d-none y d-lg-block se encargan de ocultarla en pantallas < 992px */
+
+
+/* --- CONTENEDOR DEL CONTENIDO PRINCIPAL --- */
+.main-content-wrapper {
+    width: 100%;
+    background-color: #e9ecef;
+}
+
+/* En pantallas de escritorio, calculamos el ancho restante */
+@media (min-width: 992px) {
+    .main-content-wrapper {
+        width: calc(100% - 280px);
+    }
+}
+
+
+/* --- ESTILOS GENERALES --- */
+.card {
+    border: none;
+    border-radius: 0.8rem;
+}
+
+.nav-link.active {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    font-weight: 500;
+}
+
+.nav-link:not(.active):hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.img-thumbnail-preview {
+    max-width: 120px;
+    height: auto;
+    object-fit: cover;
+    border: 1px solid #dee2e6;
+    padding: 0.25rem;
+    background-color: #fff;
+    border-radius: 0.25rem;
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+
+.btn-primary { background-color: #0d6efd; border-color: #0d6efd; }
+.btn-warning { background-color: #ffc107; border-color: #ffc107; }
+.btn-danger { background-color: #dc3545; border-color: #dc3545; }
+.btn-success { background-color: #198754; border-color: #198754; }
+.form-label { font-weight: 500; }

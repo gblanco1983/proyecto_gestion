@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+    <h1 class="h2 mb-4"><i class="fas fa-edit me-2 text-primary"></i> {{ titulo }}</h1>
+    <a href="{{ url_for('ordenes.listar') }}" class="btn btn-sm btn-secondary"><i class="fas fa-arrow-left me-2"></i> Volver al listado</a>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+    <div class="row g-4">
+        <!-- Columna Izquierda -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-user-tag me-2"></i>Cliente y Equipo</h5></div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="cliente_id" class="form-label">Cliente</label>
+                            <select class="form-select" id="cliente_id" name="cliente_id" required>
+                                <option value="">-- Seleccione un cliente --</option>
+                                {% for cliente in clientes %}
+                                <option value="{{ cliente.id }}" {% if orden and orden.cliente_id == cliente.id %}selected{% endif %}>{{ cliente.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="hidden" id="cliente_nombre" name="cliente" value="{{ orden.cliente if orden else '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="contacto" class="form-label">Contacto (Teléfono)</label>
+                            <input type="text" class="form-control" id="contacto" name="contacto" value="{{ orden.contacto if orden else '' }}" placeholder="Se autocompleta al elegir cliente">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3"><label for="tipo_equipo" class="form-label">Tipo Equipo</label><input type="text" class="form-control" id="tipo_equipo" name="tipo_equipo" value="{{ orden.tipo_equipo if orden else '' }}"></div>
+                        <div class="col-md-3 mb-3"><label for="marca" class="form-label">Marca</label><input type="text" class="form-control" id="marca" name="marca" value="{{ orden.marca if orden else '' }}"></div>
+                        <div class="col-md-3 mb-3"><label for="modelo" class="form-label">Modelo</label><input type="text" class="form-control" id="modelo" name="modelo" value="{{ orden.modelo if orden else '' }}"></div>
+                        <div class="col-md-3 mb-3"><label for="numero_serie" class="form-label">N° Serie</label><input type="text" class="form-control" id="numero_serie" name="numero_serie" value="{{ orden.numero_serie if orden else '' }}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Diagnóstico y Reparación</h5></div>
+                <div class="card-body">
+                    <div class="mb-3"><label for="falla_declarada" class="form-label">Falla Declarada</label><textarea class="form-control" id="falla_declarada" name="falla_declarada" rows="2">{{ orden.falla_declarada if orden else '' }}</textarea></div>
+                    <div class="mb-3"><label for="observaciones_accesorios" class="form-label">Observaciones/Accesorios</label><textarea class="form-control" id="observaciones_accesorios" name="observaciones_accesorios" rows="2">{{ orden.observaciones_accesorios if orden else '' }}</textarea></div>
+
+                    {# Solo mostrar estos campos si la orden ya existe #}
+                    {% if orden %}
+                    <div class="mb-3"><label for="reparacion_efectuada" class="form-label">Reparación Efectuada</label><textarea class="form-control" name="reparacion_efectuada" rows="3">{{ orden.reparacion_efectuada if orden else '' }}</textarea></div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if orden %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-tools me-2"></i>Repuestos Utilizados</h5></div>
+                <div class="card-body">
+                    <div id="repuestos-asignados-list">
+                        {% for repuesto in repuestos_usados %}
+                        <div class="d-flex justify-content-between align-items-center p-2 bg-light rounded mb-2">
+                            <span>{{ repuesto.nombre }} {{ repuesto.marca }} (S/N: {{ repuesto.numero_serie }})</span>
+                            <input type="hidden" name="repuestos_usados[]" value="{{ repuesto.id }}">
+                            <button type="button" class="btn btn-sm btn-danger remove-repuesto-btn">&times;</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <hr>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-sm-5">
+                            <label class="form-label">Añadir Repuesto</label>
+                            <select id="select-repuesto-tipo" class="form-select">
+                                <option value="">Seleccione tipo...</option>
+                                {% for rep in repuestos_disponibles %}
+                                <option value="{{ rep.id }}">{{ rep.nombre }} ({{ rep.codigo }}) - Stock: {{ rep.stock }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-5">
+                            <label class="form-label">N° de Serie Disponible</label>
+                            <select id="select-repuesto-serie" class="form-select" disabled></select>
+                        </div>
+                        <div class="col-sm-2">
+                            <button type="button" id="btn-add-repuesto" class="btn btn-success w-100">Añadir</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-camera me-2"></i>Imágenes del Equipo</h5></div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Estado de Ingreso</h6>
+                            <div class="mb-3"><label for="imagen_ingreso1" class="form-label">Imagen 1</label><input class="form-control" type="file" id="imagen_ingreso1" name="imagen_ingreso1"></div>
+                            {% if orden and orden.imagen_ingreso1 %}<img src="{{ url_for('uploaded_file', filename=orden.imagen_ingreso1) }}" class="img-thumbnail-preview">{% endif %}
+                            <div class="mb-3"><label for="imagen_ingreso2" class="form-label">Imagen 2</label><input class="form-control" type="file" id="imagen_ingreso2" name="imagen_ingreso2"></div>
+                            {% if orden and orden.imagen_ingreso2 %}<img src="{{ url_for('uploaded_file', filename=orden.imagen_ingreso2) }}" class="img-thumbnail-preview">{% endif %}
+                        </div>
+                        {% if orden %}
+                        <div class="col-md-6">
+                            <h6>Estado Final</h6>
+                            <div class="mb-3"><label for="imagen_final1" class="form-label">Imagen 1</label><input class="form-control" type="file" id="imagen_final1" name="imagen_final1"></div>
+                            {% if orden.imagen_final1 %}<img src="{{ url_for('uploaded_file', filename=orden.imagen_final1) }}" class="img-thumbnail-preview">{% endif %}
+                            <div class="mb-3"><label for="imagen_final2" class="form-label">Imagen 2</label><input class="form-control" type="file" id="imagen_final2" name="imagen_final2"></div>
+                            {% if orden.imagen_final2 %}<img src="{{ url_for('uploaded_file', filename=orden.imagen_final2) }}" class="img-thumbnail-preview">{% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-tasks me-2"></i>Estado y Asignación</h5></div>
+                <div class="card-body">
+                    <div class="mb-3"><label for="estado" class="form-label">Estado Actual</label>
+                        <select class="form-select" id="estado" name="estado">
+                            {% set estados = ["Ingresado", "En proceso", "Esperando repuesto", "Reparado", "Sin reparacion", "Entregado"] %}
+                            {% for e in estados %}
+                                <option value="{{ e }}" {% if orden and orden.estado == e %}selected{% endif %}>{{ e }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3"><label for="tecnico_asignado" class="form-label">Técnico Asignado</label><input type="text" class="form-control" id="tecnico_asignado" name="tecnico_asignado" value="{{ orden.tecnico_asignado if orden else '' }}"></div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-dollar-sign me-2"></i>Gestión de Pago</h5></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="total" class="form-label">Monto Total $</label>
+                        <input type="number" step="0.01" class="form-control" id="total" name="total" value="{{ orden.total if orden else '' }}" {% if orden %}readonly{% endif %}>
+                        {% if not orden %}<small class="form-text text-muted">Se puede definir al crear o al aceptar un presupuesto.</small>{% else %}<small class="form-text text-muted">El total se define al aceptar un presupuesto. Edite manualmente si es necesario.</small>{% endif %}
+                    </div>
+                    {% if orden %}
+                    <p class="mb-1"><strong>Monto Abonado:</strong> ${{ "%.2f"|format(orden.monto_abonado or 0.0) }}</p>
+                    <div class="alert alert-info py-2">
+                        <strong>Saldo Pendiente: ${{ "%.2f"|format(saldo) }}</strong>
+                    </div>
+                    <hr>
+
+                    <button type="button" class="btn btn-success w-100" data-bs-toggle="modal" data-bs-target="#pagoModal">
+                        <i class="fas fa-plus-circle me-2"></i> Registrar Nuevo Pago
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if orden %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-history me-2"></i>Historial de Movimientos</h5></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="nuevo_movimiento" class="form-label">Añadir Nuevo Movimiento</label>
+                        <textarea name="nuevo_movimiento" class="form-control" rows="3" placeholder="Ej: Se desarma equipo, se detecta falla en..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="monto_presupuesto" class="form-label">Presupuestar Monto (opcional) $</label>
+                        <input type="number" step="0.01" name="monto_presupuesto" id="monto_presupuesto" class="form-control">
+                    </div>
+                    <hr>
+                    <h6>Movimientos Anteriores</h6>
+                    <div style="max-height: 200px; overflow-y: auto;">
+                        <ul class="list-group list-group-flush">
+                            {% for movimiento in movimientos %}
+                            <li class="list-group-item">
+                                <small class="text-muted">{{ movimiento.fecha }}</small>
+                                <p class="mb-0">{{ movimiento.descripcion }}</p>
+                                {% if movimiento.monto_presupuestado %}
+                                    <span class="badge {% if movimiento.aceptado_cliente %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                        Presupuesto: ${{ "%.2f"|format(movimiento.monto_presupuestado) }}
+                                        {% if movimiento.aceptado_cliente %}(Aceptado){% else %}(Pendiente){% endif %}
+                                    </span>
+                                {% endif %}
+                            </li>
+                            {% else %}
+                            <li class="list-group-item">No hay movimientos registrados.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-footer bg-light text-end border-0 pt-3">
+        <button type="submit" class="btn btn-success btn-lg"><i class="fas fa-save me-2"></i> Guardar Cambios</button>
+    </div>
+</form>
+
+<!-- Modal para Registrar Pago -->
+{% if orden %}
+<div class="modal fade" id="pagoModal" tabindex="-1" aria-labelledby="pagoModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="pagoModalLabel">Registrar Pago para Orden #{{ orden.numero_orden }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ url_for('ordenes.registrar_pago', id=orden.id) }}" method="POST" enctype="multipart/form-data">
+          <div class="modal-body">
+            <div class="alert alert-info">
+                <strong>Saldo Actual:</strong> ${{ "%.2f"|format(saldo) }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Monto a abonar $</label>
+                <input type="number" step="0.01" name="monto" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Medio de Pago</label>
+                <select name="medio_pago" class="form-select" required>
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="MP">Mercado Pago</option>
+                    <option value="Transferencia">Transferencia</option>
+                    <option value="Cheque">Cheque</option>
+                </select>
+            </div>
+             <div class="mb-3">
+                <label for="comprobante_img" class="form-label">Comprobante (Opcional)</label>
+                <input class="form-control" type="file" id="comprobante_img" name="comprobante_img">
+            </div>
+            {% if saldo > 0 %}
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="en_cuenta_corriente" id="cc-check">
+              <label class="form-check-label" for="cc-check">
+                Enviar saldo restante a Cuenta Corriente
+              </label>
+            </div>
+            {% endif %}
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-cash-register me-2"></i> Registrar Pago</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<template id="repuesto-asignado-template">
+    <!-- (El template de repuesto no necesita cambios) -->
+</template>
+{% endblock %}
+
+{% block scripts %}
+<!-- (El script JS no necesita cambios, puedes usar el de la respuesta anterior) -->
+{% endblock %}

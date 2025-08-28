@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Detalle de Instalación{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h1 class="h2 mb-0"><i class="fas fa-video me-2 text-info"></i> Detalle de Instalación</h1>
+    <div class="btn-toolbar">
+        <div class="btn-group me-2">
+            <a href="{{ url_for('camaras.editar', id=instalacion.id) }}" class="btn btn-sm btn-warning">
+                <i class="fas fa-edit me-2"></i> Editar
+            </a>
+            <form action="{{ url_for('camaras.eliminar', id=instalacion.id) }}" method="post" class="d-inline" onsubmit="return confirm('¿Está seguro de que desea eliminar esta instalación completa? Esta acción no se puede deshacer.');">
+                <button type="submit" class="btn btn-sm btn-danger">
+                    <i class="fas fa-trash-alt me-2"></i> Eliminar
+                </button>
+            </form>
+        </div>
+        <div class="btn-group me-2">
+            <a href="{{ url_for('camaras.generar_pdf', id=instalacion.id) }}" class="btn btn-sm btn-secondary">
+                <i class="fas fa-download me-2"></i> Descargar PDF
+            </a>
+            {% if instalacion.cliente_telefono %}
+                {% set telefono_wa = instalacion.cliente_telefono|replace('+', '')|replace(' ', '')|replace('-', '') %}
+                {% set mensaje = 'Hola ' + instalacion.cliente_nombre + ', te enviamos la ficha técnica de tu instalación de CCTV.' %}
+                <a href="https://web.whatsapp.com/send?phone={{ telefono_wa }}&text={{ mensaje|urlencode }}" class="btn btn-sm btn-success d-none d-lg-inline-block" title="Enviar por WhatsApp Web" target="_blank">
+                    <i class="fab fa-whatsapp"></i>
+                </a>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('camaras.listar') }}" class="btn btn-sm btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-light">
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="mb-0">Cliente: {{ instalacion.cliente_nombre }}</h5>
+                <small class="text-muted">{{ instalacion.cliente_telefono }} - {{ instalacion.cliente_localidad }}</small>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <h5 class="mb-0">Fecha: {{ instalacion.fecha_instalacion }}</h5>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row p-3 mb-3 bg-light rounded">
+            <div class="col-md-6">
+                <h6><i class="fas fa-map-marked-alt me-2"></i> Datos de Ubicación</h6>
+                <p><strong>Dirección de Instalación:</strong> {{ instalacion.direccion_instalacion }}</p>
+                <p><strong>Lugar Específico:</strong> {{ instalacion.lugar_instalacion }}</p>
+            </div>
+             {% if instalacion.dvr_marca or instalacion.dvr_modelo or instalacion.dvr_usuario %}
+            <div class="col-md-6">
+                <h6><i class="fas fa-server me-2"></i> Grabador (DVR/NVR)</h6>
+                <p><strong>Marca/Modelo:</strong> {{ instalacion.dvr_marca or 'N/A' }} / {{ instalacion.dvr_modelo or 'N/A' }}</p>
+                <p><strong>Usuario:</strong> {{ instalacion.dvr_usuario }}</p>
+                <p><strong>Password:</strong> {{ instalacion.dvr_password }}</p>
+            </div>
+            {% endif %}
+        </div>
+        <hr>
+        <h5 class="mt-4">Cámaras Registradas ({{ camaras|length }})</h5>
+        <ul class="list-group list-group-flush">
+            {% for camara in camaras %}
+            <li class="list-group-item">
+                <div class="row align-items-center">
+                    <div class="col-md-3"><strong>Marca:</strong> {{ camara.marca }}</div>
+                    <div class="col-md-3"><strong>Modelo:</strong> {{ camara.modelo }}</div>
+                    <div class="col-md-3"><strong>N° Serie:</strong> {{ camara.numero_serie }}</div>
+                    <div class="col-md-3"><strong>Password:</strong> {{ camara.password }}</div>
+                </div>
+            </li>
+            {% else %}
+            <li class="list-group-item">No hay cámaras registradas para esta instalación.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

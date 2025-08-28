@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Órdenes de Servicio{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2"><i class="fas fa-wrench me-2 text-primary"></i> Órdenes de Servicio</h1>
+    <a href="{{ url_for('ordenes.nueva') }}" class="btn btn-primary shadow-sm"><i class="fas fa-plus me-2"></i> Nueva Orden</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('ordenes.listar') }}" class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" class="form-control" name="q" placeholder="Buscar por N° Orden, Cliente o N° Serie..." value="{{ search_query }}">
+                    <button class="btn btn-outline-secondary" type="submit"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="estado" onchange="this.form.submit()">
+                    <option value="">-- Filtrar por Estado --</option>
+                    {% for estado in estados %}
+                    <option value="{{ estado }}" {% if estado == estado_actual %}selected{% endif %}>{{ estado }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <a href="{{ url_for('ordenes.listar') }}" class="btn btn-secondary w-100">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>N° Orden</th>
+                        <th>Cliente</th>
+                        <th>Equipo</th>
+                        <th>Estado</th>
+                        <th>Pago</th>
+                        <th class="text-end">Monto Total</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for orden in ordenes %}
+                    {% set estado_color = {
+                        'Ingresado': 'secondary',
+                        'En proceso': 'warning',
+                        'Esperando repuesto': 'orange',
+                        'Reparado': 'success',
+                        'Sin reparacion': 'danger',
+                        'Entregado': 'info'
+                    }.get(orden.estado, 'light') %}
+
+                    {% if estado_color == 'orange' %}
+                        {% set estado_badge_class = 'badge rounded-pill text-dark' %}
+                    {% else %}
+                        {% set estado_badge_class = 'badge rounded-pill text-bg-' + estado_color %}
+                    {% endif %}
+
+                    {% set pago_color = 'success' if orden.estado_pago == 'Pagado' else ('primary' if orden.estado_pago == 'En Cuenta Corriente' else 'warning') %}
+
+                    <tr>
+                        <td><strong>{{ orden.numero_orden }}</strong></td>
+                        <td>{{ orden.cliente }}</td>
+                        <td>{{ orden.tipo_equipo }} {{ orden.marca }}</td>
+                        <td>
+                            <span class="{{ estado_badge_class }}" {% if estado_color == 'orange' %}style="background-color: orange;"{% endif %}>
+                                {{ orden.estado }}
+                            </span>
+                        </td>
+                        <td><span class="badge rounded-pill text-bg-{{ pago_color }}">{{ orden.estado_pago }}</span></td>
+                        <td class="text-end">${{ "%.2f"|format(orden.total or 0.0) }}</td>
+                        <td class="text-end">
+                             <div class="btn-group">
+                                <a href="{{ url_for('ordenes.editar', id=orden.id) }}" class="btn btn-sm btn-outline-warning" title="Editar"><i class="fas fa-edit"></i></a>
+
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Exportar PDF">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="{{ url_for('ordenes.generar_pdf', id=orden.id, tipo='ingreso') }}"><i class="fas fa-file-import fa-fw me-2"></i>Descargar Ingreso</a></li>
+                                        <li><a class="dropdown-item" href="{{ url_for('ordenes.generar_pdf', id=orden.id, tipo='final') }}"><i class="fas fa-file-export fa-fw me-2"></i>Descargar Informe Final</a></li>
+                                    </ul>
+                                </div>
+
+                                {% if orden.cliente_telefono %}
+                                    {% set telefono_wa = orden.cliente_telefono|replace('+', '')|replace(' ', '')|replace('-', '') %}
+                                    {% set mensaje = 'Hola ' + orden.cliente + ', te enviamos una actualización sobre tu orden de servicio N° ' + orden.numero_orden + '.' %}
+                                    <a href="https://web.whatsapp.com/send?phone={{ telefono_wa }}&text={{ mensaje|urlencode }}" class="btn btn-sm btn-outline-success d-none d-lg-inline-block" title="Enviar por WhatsApp Web" target="_blank">
+                                        <i class="fab fa-whatsapp"></i>
+                                    </a>
+                                {% endif %}
+
+                                <form action="{{ url_for('ordenes.eliminar', id=orden.id) }}" method="post" class="d-inline" onsubmit="return confirm('¿Está seguro de que desea eliminar esta orden?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="fas fa-folder-open fa-3x"></i>
+                            <p class="mt-2">No hay órdenes de servicio. {% if search_query or estado_actual %}Pruebe con otra búsqueda o limpie los filtros.{% endif %}</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

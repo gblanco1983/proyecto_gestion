@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Presupuestos de Seguro{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2"><i class="fas fa-file-invoice-dollar me-2 text-success"></i> Presupuestos de Seguro</h1>
+    <a href="{{ url_for('presupuestos.nuevo') }}" class="btn btn-primary shadow-sm">
+        <i class="fas fa-plus me-2"></i> Nuevo Presupuesto
+    </a>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>N° Presupuesto</th>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th class="text-end">Monto</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in presupuestos %}
+                    <tr>
+                        <td><strong>{{ p.numero_presupuesto }}</strong></td>
+                        <td>{{ p.cliente_nombre }}</td>
+                        <td>{{ p.fecha_creacion.split(' ')[0] }}</td>
+                        <td class="text-end">{{ p.monto_formateado }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('presupuestos.generar_pdf', id=p.id) }}" class="btn btn-sm btn-outline-secondary" title="Ver PDF" target="_blank">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                            <a href="{{ url_for('presupuestos.editar', id=p.id) }}" class="btn btn-sm btn-outline-warning" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="{{ url_for('presupuestos.eliminar', id=p.id) }}" method="post" class="d-inline" onsubmit="return confirm('¿Está seguro?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="fas fa-folder-open fa-3x"></i>
+                            <p class="mt-2">No hay presupuestos registrados.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Instalaciones de CCTV{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2"><i class="fas fa-video me-2 text-info"></i> Instalaciones de CCTV</h1>
+    <a href="{{ url_for('camaras.nueva') }}" class="btn btn-primary shadow-sm">
+        <i class="fas fa-plus me-2"></i> Nueva Instalación
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('camaras.listar') }}">
+            <div class="input-group">
+                <input type="text" class="form-control" name="q" placeholder="Buscar por Cliente o N° de Serie de Cámara..." value="{{ search_query }}">
+                <button class="btn btn-outline-secondary" type="submit"><i class="fas fa-search"></i> Buscar</button>
+                <a href="{{ url_for('camaras.listar') }}" class="btn btn-outline-secondary" title="Limpiar Búsqueda"><i class="fas fa-times"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Dirección de Instalación</th>
+                        <th>Fecha</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for instalacion in instalaciones %}
+                    <tr>
+                        <td><strong>{{ instalacion.cliente_nombre }}</strong></td>
+                        <td>{{ instalacion.direccion_instalacion }}</td>
+                        <td>{{ instalacion.fecha_instalacion }}</td>
+                        <td class="text-end">
+                             <a href="{{ url_for('camaras.ver', id=instalacion.id) }}" class="btn btn-sm btn-outline-info" title="Ver Detalles">
+                                 <i class="fas fa-eye"></i>
+                             </a>
+                             <a href="{{ url_for('camaras.editar', id=instalacion.id) }}" class="btn btn-sm btn-outline-warning" title="Editar">
+                                 <i class="fas fa-edit"></i>
+                             </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-5">
+                            <i class="fas fa-folder-open fa-3x"></i>
+                            <p class="mt-2">No hay instalaciones registradas.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

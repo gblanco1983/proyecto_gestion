@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Gestión de Caja{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2"><i class="fas fa-cash-register me-2 text-success"></i> Gestión de Caja</h1>
+    <div>
+        <a href="{{ url_for('caja.sesiones_anteriores') }}" class="btn btn-secondary">
+            <i class="fas fa-history me-2"></i> Sesiones Anteriores
+        </a>
+    </div>
+</div>
+
+{% if not caja_abierta %}
+    {# VISTA SI LA CAJA ESTÁ CERRADA #}
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body p-5">
+                    <i class="fas fa-play-circle fa-4x text-success mb-3"></i>
+                    <h3 class="card-title">La caja está cerrada</h3>
+                    <p class="text-muted">Debe abrir una nueva sesión de caja para comenzar a registrar movimientos.</p>
+                    <form action="{{ url_for('caja.abrir_caja') }}" method="POST" class="mt-4">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" class="form-control" name="monto_inicial" placeholder="Monto inicial" required>
+                            <button type="submit" class="btn btn-success">Abrir Caja</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    {# VISTA SI LA CAJA ESTÁ ABIERTA #}
+    <div class="row g-4">
+        <!-- Columna de Resumen y Acciones -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Resumen de Sesión Actual</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Abierta por:</strong> {{ caja_abierta.usuario_nombre }}</p>
+                    <p><strong>Fecha Apertura:</strong> {{ caja_abierta.fecha_apertura }}</p>
+                    <hr>
+                    <div class="d-flex justify-content-between"><span>Monto Inicial:</span> <strong>${{ "%.2f"|format(caja_abierta.monto_inicial) }}</strong></div>
+                    <div class="d-flex justify-content-between text-success"><span>(+) Ingresos:</span> <strong>${{ "%.2f"|format(totales.ingresos) }}</strong></div>
+                    <div class="d-flex justify-content-between text-danger"><span>(-) Egresos:</span> <strong>${{ "%.2f"|format(totales.egresos) }}</strong></div>
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5"><strong>Saldo en Caja:</strong> <strong>${{ "%.2f"|format(totales.saldo) }}</strong></div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-minus-circle me-2 text-danger"></i> Registrar Egreso</h5></div>
+                <div class="card-body">
+                    <form action="{{ url_for('caja.nuevo_egreso') }}" method="POST">
+                        <div class="mb-3"><label class="form-label">Descripción</label><input type="text" name="descripcion" class="form-control" placeholder="Ej: Compra de insumos" required></div>
+                        <div class="mb-3"><label class="form-label">Monto $</label><input type="number" step="0.01" name="monto" class="form-control" required></div>
+                        <button type="submit" class="btn btn-danger w-100">Registrar Egreso</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-stop-circle me-2 text-warning"></i> Cerrar Caja</h5></div>
+                <div class="card-body">
+                     <form action="{{ url_for('caja.cerrar_caja') }}" method="POST" onsubmit="return confirm('¿Está seguro de que desea cerrar la caja? Esta acción no se puede deshacer.');">
+                        <div class="mb-3"><label class="form-label">Monto Final Real (contado en caja)</label><input type="number" step="0.01" name="monto_final_real" class="form-control" required></div>
+                        <button type="submit" class="btn btn-warning w-100">Cerrar Sesión de Caja</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna de Movimientos -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-list-ul me-2"></i> Movimientos de la Sesión</h5></div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                        <table class="table table-striped table-sm">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Descripción</th>
+                                    <th class="text-end">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mov in movimientos %}
+                                <tr>
+                                    <td>{{ mov.fecha }}</td>
+                                    <td>
+                                        {% if 'Ingreso' in mov.tipo or 'Pago' in mov.tipo %}
+                                        <span class="badge text-bg-success">{{ mov.tipo }}</span>
+                                        {% else %}
+                                        <span class="badge text-bg-danger">{{ mov.tipo }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ mov.descripcion }}</td>
+                                    <td class="text-end fw-bold {% if 'Ingreso' in mov.tipo or 'Pago' in mov.tipo %}text-success{% else %}text-danger{% endif %}">
+                                        ${{ "%.2f"|format(mov.monto) }}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="4" class="text-center text-muted p-4">No hay movimientos en esta sesión.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

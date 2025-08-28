@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Gestionar Clientes{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <h1 class="h2 mb-4"><i class="fas fa-users me-2 text-primary"></i> Clientes Registrados</h1>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Teléfono</th>
+                                <th>Localidad</th>
+                                <th>Dirección</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cliente in clientes %}
+                            <tr>
+                                <td>{{ cliente.nombre }}</td>
+                                <td>{{ cliente.telefono }}</td>
+                                <td>{{ cliente.localidad }}</td>
+                                <td>{{ cliente.direccion }}</td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editClientModal"
+                                        data-id="{{ cliente.id }}" data-nombre="{{ cliente.nombre }}" data-telefono="{{ cliente.telefono }}"
+                                        data-localidad="{{ cliente.localidad }}" data-direccion="{{ cliente.direccion }}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <form action="{{ url_for('clientes.eliminar', id=cliente.id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Seguro? Se desvinculará de órdenes y presupuestos, y se borrarán sus instalaciones de CCTV.');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center text-muted p-4">No hay clientes registrados.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <h1 class="h2 mb-4"><i class="fas fa-user-plus me-2 text-success"></i> Añadir Nuevo Cliente</h1>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form action="{{ url_for('clientes.nuevo') }}" method="POST">
+                    <div class="mb-3"><label class="form-label">Nombre Completo</label><input type="text" name="nombre" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Teléfono</label><input type="text" name="telefono" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Localidad</label><input type="text" name="localidad" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Dirección</label><input type="text" name="direccion" class="form-control"></div>
+                    <button type="submit" class="btn btn-primary w-100">Guardar Cliente</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Editar Cliente -->
+<div class="modal fade" id="editClientModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Cliente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editClientForm" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Nombre</label><input type="text" name="nombre" id="editNombre" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Teléfono</label><input type="text" name="telefono" id="editTelefono" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Localidad</label><input type="text" name="localidad" id="editLocalidad" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Dirección</label><input type="text" name="direccion" id="editDireccion" class="form-control"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const editModal = document.getElementById('editClientModal');
+    editModal.addEventListener('show.bs.modal', function(event) {
+        const button = event.relatedTarget;
+        const id = button.dataset.id;
+        const nombre = button.dataset.nombre;
+        const telefono = button.dataset.telefono;
+        const localidad = button.dataset.localidad;
+        const direccion = button.dataset.direccion;
+
+        const form = editModal.querySelector('#editClientForm');
+        form.action = `/clientes/${id}/editar`;
+        form.querySelector('#editNombre').value = nombre;
+        form.querySelector('#editTelefono').value = telefono;
+        form.querySelector('#editLocalidad').value = localidad;
+        form.querySelector('#editDireccion').value = direccion;
+    });
+});
+</script>
+{% endblock %}
